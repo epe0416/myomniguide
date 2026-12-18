@@ -11,13 +11,21 @@ import ModalCatalogo from '../../components/producto/ModalCatalogo.astro';
 
 export async function getStaticPaths() {
   const productos = await getCollection('productos');
-  return productos.map((producto) => ({
+  const ordenados = [...productos].sort((a, b) =>
+    a.data.nombre.localeCompare(b.data.nombre, 'es')
+  );
+
+  return ordenados.map((producto, index) => ({
     params: { id: producto.id },
-    props: { producto },
+    props: {
+      producto,
+      prevProducto: index > 0 ? ordenados[index - 1] : null,
+      nextProducto: index < ordenados.length - 1 ? ordenados[index + 1] : null,
+    },
   }));
 }
 
-const { producto } = Astro.props;
+const { producto, prevProducto, nextProducto } = Astro.props;
 const { Content } = await render(producto);
 const { data } = producto;
 
@@ -34,14 +42,27 @@ const whatsappContactUrl = getDirectContactUrl(productName);
   descripcion={data.subtitulo}
   imagen={data.imagen?.src}
 >
-  <div class="mb-6 flex items-center justify-between">
-    <a href={`${baseUrl}productos`} class="text-xs font-bold text-purple-700 dark:text-purple-400 hover:text-purple-900 dark:hover:text-purple-300 transition-colors">
-      ← Volver al catálogo
+  {/* Barra superior con retorno inteligente y SKU copiable */}
+  <div class="mb-6 flex items-center justify-between gap-4">
+    <a 
+      id="btn-volver-catalogo"
+      href={`${baseUrl}productos`} 
+      class="inline-flex items-center gap-1.5 text-xs font-bold text-purple-700 dark:text-purple-400 hover:text-purple-900 dark:hover:text-purple-300 transition-colors"
+    >
+      <span>←</span> Volver al catálogo
     </a>
+
     {comercial?.codigo && (
-      <span class="text-xs font-mono bg-slate-100 dark:bg-purple-950/60 px-2 py-1 rounded text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-purple-900/40">
-        SKU: {comercial.codigo}
-      </span>
+      <button
+        type="button"
+        id="btn-copy-sku"
+        data-sku={comercial.codigo}
+        title="Haz clic para copiar el código SKU"
+        class="inline-flex items-center gap-1.5 text-xs font-mono bg-slate-100 dark:bg-purple-950/60 hover:bg-purple-100/80 dark:hover:bg-purple-900/60 px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-purple-900/40 transition-colors cursor-pointer active:scale-95"
+      >
+        <span id="sku-label">SKU: {comercial.codigo}</span>
+        <span id="sku-icon" aria-hidden="true" class="text-[11px] opacity-70">📋</span>
+      </button>
     )}
   </div>
 
@@ -51,73 +72,222 @@ const whatsappContactUrl = getDirectContactUrl(productName);
     whatsappContactUrl={whatsappContactUrl} 
   />
 
-  {/* Pestañas de Navegación */}
-  <div class="flex border border-slate-200/80 dark:border-purple-950/60 mb-8 bg-slate-100 dark:bg-purple-950/30 p-1.5 rounded-2xl max-w-md mx-auto">
-    <button
-      id="tab-consumidor"
-      class="tab-btn flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition-all duration-200 cursor-pointer bg-white dark:bg-purple-900 text-purple-900 dark:text-white shadow-xs"
-      data-target="panel-consumidor"
+  {/* Pestañas de Navegación (Diseño centrado original + Sticky al hacer scroll) */}
+  <div class="sticky top-3 z-20 mb-8 max-w-md mx-auto">
+    <div 
+      role="tablist"
+      aria-label="Secciones del producto"
+      class="flex border border-slate-200/90 dark:border-purple-900/70 bg-slate-100/90 dark:bg-[#130f24]/90 backdrop-blur-md p-1.5 rounded-2xl shadow-sm"
     >
-      🥤 Guía de Uso
-    </button>
-    <button
-      id="tab-empresario"
-      class="tab-btn flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition-all duration-200 cursor-pointer text-slate-700 dark:text-slate-400 hover:text-purple-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-purple-950/40"
-      data-target="panel-empresario"
-    >
-      💼 Guía Comercial
-    </button>
+      <button
+        id="tab-consumidor"
+        role="tab"
+        aria-selected="true"
+        aria-controls="panel-consumidor"
+        data-hash="uso"
+        class="tab-btn flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition-all duration-200 cursor-pointer bg-white dark:bg-purple-900 text-purple-900 dark:text-white shadow-xs"
+        data-target="panel-consumidor"
+      >
+        🥤 Guía de Uso
+      </button>
+      <button
+        id="tab-empresario"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-empresario"
+        data-hash="comercial"
+        class="tab-btn flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition-all duration-200 cursor-pointer text-slate-700 dark:text-slate-400 hover:text-purple-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-purple-950/40"
+        data-target="panel-empresario"
+      >
+        💼 Guía Comercial
+      </button>
+    </div>
   </div>
 
-  <div id="panel-consumidor" class="tab-panel">
+  {/* Paneles de contenido */}
+  <div id="panel-consumidor" role="tabpanel" aria-labelledby="tab-consumidor" class="tab-panel transition-opacity duration-200">
     <GuiaConsumoPanel data={data}>
       <Content />
     </GuiaConsumoPanel>
   </div>
 
-  <div id="panel-empresario" class="tab-panel hidden">
+  <div id="panel-empresario" role="tabpanel" aria-labelledby="tab-empresario" class="tab-panel hidden transition-opacity duration-200">
     <GuiaComercialPanel data={data} comercial={comercial} />
   </div>
+
+  {/* Navegación continua entre fichas al pie de página */}
+  {(prevProducto || nextProducto) && (
+    <nav 
+      aria-label="Navegación entre productos" 
+      class="mt-12 pt-6 border-t border-slate-200/80 dark:border-purple-950/60 grid grid-cols-2 gap-3 sm:gap-4"
+    >
+      {prevProducto ? (
+        <a
+          href={`${baseUrl}productos/${prevProducto.id}`}
+          class="group flex flex-col justify-center p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#130f24] border border-slate-200/80 dark:border-purple-950/60 hover:border-purple-300 dark:hover:border-purple-700/70 transition-all shadow-xs"
+        >
+          <span class="text-[11px] font-bold text-slate-400 dark:text-slate-500 group-hover:text-purple-700 dark:group-hover:text-purple-400 transition-colors">
+            ← Anterior
+          </span>
+          <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate mt-0.5">
+            {prevProducto.data.nombre}
+          </span>
+        </a>
+      ) : (
+        <div></div>
+      )}
+
+      {nextProducto ? (
+        <a
+          href={`${baseUrl}productos/${nextProducto.id}`}
+          class="group flex flex-col items-end justify-center text-right p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-[#130f24] border border-slate-200/80 dark:border-purple-950/60 hover:border-purple-300 dark:hover:border-purple-700/70 transition-all shadow-xs"
+        >
+          <span class="text-[11px] font-bold text-slate-400 dark:text-slate-500 group-hover:text-purple-700 dark:group-hover:text-purple-400 transition-colors">
+            Siguiente →
+          </span>
+          <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate max-w-full mt-0.5">
+            {nextProducto.data.nombre}
+          </span>
+        </a>
+      ) : (
+        <div></div>
+      )}
+    </nav>
+  )}
 
   <ModalCatalogo data={data} />
 </LayoutBase>
 
-<script is:inline>
-  function initTabs() {
-    const buttons = document.querySelectorAll('.tab-btn');
-    const panels = document.querySelectorAll('.tab-panel');
+<script>
+  import { getDirectContactUrl, getShareUrl } from '../../utils/whatsapp';
 
-    buttons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const targetId = btn.getAttribute('data-target');
+  function initBackNavigation() {
+    const backLink = document.getElementById('btn-volver-catalogo') as HTMLAnchorElement | null;
+    if (!backLink || backLink.dataset.bound === 'true') return;
+    backLink.dataset.bound = 'true';
 
-        buttons.forEach((b) => {
-          b.classList.remove('bg-white', 'dark:bg-purple-900', 'text-purple-900', 'dark:text-white', 'shadow-xs');
-          b.classList.add('text-slate-700', 'dark:text-slate-400', 'hover:text-purple-900', 'dark:hover:text-white', 'hover:bg-white/60', 'dark:hover:bg-purple-950/40');
-        });
+    // Si el usuario viene desde el catálogo con filtros activos (?cat=...&q=...), conservarlos
+    if (document.referrer) {
+      try {
+        const refUrl = new URL(document.referrer);
+        if (refUrl.origin === window.location.origin && refUrl.pathname.endsWith('/productos') && refUrl.search) {
+          backLink.href = `${backLink.getAttribute('href')}${refUrl.search}`;
+        }
+      } catch {
+        // Ignorar referrer mal formado
+      }
+    }
+  }
 
-        btn.classList.add('bg-white', 'dark:bg-purple-900', 'text-purple-900', 'dark:text-white', 'shadow-xs');
-        btn.classList.remove('text-slate-700', 'dark:text-slate-400', 'hover:text-purple-900', 'dark:hover:text-white', 'hover:bg-white/60', 'dark:hover:bg-purple-950/40');
+  function initSkuCopy() {
+    const copyBtn = document.getElementById('btn-copy-sku');
+    const skuLabel = document.getElementById('sku-label');
+    const skuIcon = document.getElementById('sku-icon');
+    if (!copyBtn || !skuLabel || !skuIcon || copyBtn.dataset.bound === 'true') return;
+    copyBtn.dataset.bound = 'true';
 
-        panels.forEach((p) => {
-          if (p.id === targetId) {
-            p.classList.remove('hidden');
-          } else {
-            p.classList.add('hidden');
-          }
-        });
-      });
+    const sku = copyBtn.getAttribute('data-sku') || '';
+    let resetTimer: number | undefined;
+
+    copyBtn.addEventListener('click', async () => {
+      if (!sku) return;
+      try {
+        await navigator.clipboard.writeText(sku);
+        skuLabel.textContent = `Copiado: ${sku}`;
+        skuIcon.textContent = '✓';
+        copyBtn.classList.add('border-emerald-400', 'dark:border-emerald-700', 'text-emerald-700', 'dark:text-emerald-300');
+
+        window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(() => {
+          skuLabel.textContent = `SKU: ${sku}`;
+          skuIcon.textContent = '📋';
+          copyBtn.classList.remove('border-emerald-400', 'dark:border-emerald-700', 'text-emerald-700', 'dark:text-emerald-300');
+        }, 1800);
+      } catch {
+        // Fallback silencioso si el navegador bloquea clipboard
+      }
     });
   }
 
+  function initTabs() {
+    const tabList = document.querySelector('[role="tablist"]');
+    if (!tabList || (tabList as HTMLElement).dataset.bound === 'true') return;
+    (tabList as HTMLElement).dataset.bound = 'true';
+
+    const buttons = Array.from(tabList.querySelectorAll<HTMLButtonElement>('.tab-btn'));
+    const panels = Array.from(document.querySelectorAll<HTMLElement>('.tab-panel'));
+
+    const activeClasses = ['bg-white', 'dark:bg-purple-900', 'text-purple-900', 'dark:text-white', 'shadow-xs'];
+    const inactiveClasses = ['text-slate-700', 'dark:text-slate-400', 'hover:text-purple-900', 'dark:hover:text-white', 'hover:bg-white/60', 'dark:hover:bg-purple-950/40'];
+
+    const activateTab = (selectedBtn: HTMLButtonElement, updateHash = true) => {
+      const targetId = selectedBtn.getAttribute('data-target');
+      const hashName = selectedBtn.getAttribute('data-hash');
+
+      buttons.forEach((b) => {
+        const isSelected = b === selectedBtn;
+        b.setAttribute('aria-selected', String(isSelected));
+        b.tabIndex = isSelected ? 0 : -1;
+
+        if (isSelected) {
+          b.classList.remove(...inactiveClasses);
+          b.classList.add(...activeClasses);
+        } else {
+          b.classList.remove(...activeClasses);
+          b.classList.add(...inactiveClasses);
+        }
+      });
+
+      panels.forEach((p) => {
+        p.classList.toggle('hidden', p.id !== targetId);
+      });
+
+      if (updateHash && hashName) {
+        const nextUrl = new URL(window.location.href);
+        nextUrl.hash = hashName;
+        window.history.replaceState({}, '', nextUrl.toString());
+      }
+    };
+
+    buttons.forEach((btn, index) => {
+      btn.addEventListener('click', () => activateTab(btn, true));
+
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const dir = e.key === 'ArrowRight' ? 1 : -1;
+          const nextIndex = (index + dir + buttons.length) % buttons.length;
+          buttons[nextIndex].focus();
+          activateTab(buttons[nextIndex], true);
+        }
+      });
+    });
+
+    // Abrir automáticamente la pestaña indicada en el hash (#comercial o #uso)
+    const initialHash = window.location.hash.replace('#', '').toLowerCase();
+    if (initialHash) {
+      const matchingBtn = buttons.find((b) => b.getAttribute('data-hash') === initialHash);
+      if (matchingBtn) activateTab(matchingBtn, false);
+    }
+  }
+
   function initModal() {
-    const modal = document.getElementById('catalog-modal');
+    const modal = document.getElementById('catalog-modal') as HTMLDialogElement | null;
     const openBtn = document.getElementById('open-catalog-modal');
     const closeBtn = document.getElementById('close-catalog-modal');
-    const img = document.getElementById('catalog-img');
+    const img = document.getElementById('catalog-img') as HTMLImageElement | null;
     const zoomLevelText = document.getElementById('zoom-level');
 
-    if (!modal || !openBtn || !img) return;
+    if (!modal || !openBtn || !img || modal.dataset.bound === 'true') return;
+    modal.dataset.bound = 'true';
+
+    img.style.touchAction = 'none';
+    img.style.userSelect = 'none';
+
+    const MIN_SCALE = 1;
+    const MAX_SCALE = 3;
+    const scaleSteps = [1, 1.5, 2.25];
+    let currentStepIndex = 0;
 
     let currentScale = 1;
     let translateX = 0;
@@ -125,18 +295,29 @@ const whatsappContactUrl = getDirectContactUrl(productName);
     let isDragging = false;
     let startX = 0;
     let startY = 0;
-    let hasMoved = false;
+    let pointerDownX = 0;
+    let pointerDownY = 0;
+    let initialPinchDistance = 0;
+    let initialPinchScale = 1;
 
-    const scaleSteps = [1, 1.25, 1.5, 2.0];
-    let currentStepIndex = 0;
+    function clampTranslation() {
+      if (!img) return;
+      if (currentScale <= 1) {
+        translateX = 0;
+        translateY = 0;
+        return;
+      }
+      const maxOffsetX = (img.clientWidth * (currentScale - 1)) / 2 + 40;
+      const maxOffsetY = (img.clientHeight * (currentScale - 1)) / 2 + 40;
+      translateX = Math.max(-maxOffsetX, Math.min(maxOffsetX, translateX));
+      translateY = Math.max(-maxOffsetY, Math.min(maxOffsetY, translateY));
+    }
 
     function updateTransform() {
+      if (!img) return;
+      clampTranslation();
       img.style.transform = `translate(${translateX}px, ${translateY}px) scale(${currentScale})`;
-      if (currentScale > 1) {
-        img.style.cursor = isDragging ? 'grabbing' : 'grab';
-      } else {
-        img.style.cursor = 'zoom-in';
-      }
+      img.style.cursor = currentScale > 1 ? (isDragging ? 'grabbing' : 'grab') : 'zoom-in';
       if (zoomLevelText) {
         zoomLevelText.textContent = `${Math.round(currentScale * 100)}%`;
       }
@@ -144,7 +325,7 @@ const whatsappContactUrl = getDirectContactUrl(productName);
 
     function resetZoomState() {
       currentStepIndex = 0;
-      currentScale = scaleSteps[currentStepIndex];
+      currentScale = 1;
       translateX = 0;
       translateY = 0;
       isDragging = false;
@@ -156,72 +337,122 @@ const whatsappContactUrl = getDirectContactUrl(productName);
       modal.showModal();
     });
 
-    closeBtn?.addEventListener('click', () => {
-      modal.close();
-    });
+    closeBtn?.addEventListener('click', () => modal.close());
 
     modal.addEventListener('click', (e) => {
-      const rect = modal.getBoundingClientRect();
-      if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
-        modal.close();
-      }
+      if (e.target === modal) modal.close();
     });
 
-    img.addEventListener('click', () => {
-      if (hasMoved) return;
-      currentStepIndex = (currentStepIndex + 1) % scaleSteps.length;
-      currentScale = scaleSteps[currentStepIndex];
-      if (currentScale === 1) {
-        translateX = 0;
-        translateY = 0;
-      }
+    // Zoom suave con rueda del ratón en escritorio
+    modal.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.25 : -0.25;
+        currentScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, Number((currentScale + delta).toFixed(2))));
+        updateTransform();
+      },
+      { passive: false }
+    );
+
+    // Pellizco con dos dedos (Pinch-to-zoom) en pantallas táctiles
+    img.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length === 2) {
+          isDragging = false;
+          initialPinchDistance = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          initialPinchScale = currentScale;
+        }
+      },
+      { passive: true }
+    );
+
+    img.addEventListener(
+      'touchmove',
+      (e) => {
+        if (e.touches.length === 2 && initialPinchDistance > 0) {
+          e.preventDefault();
+          const currentDistance = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          const ratio = currentDistance / initialPinchDistance;
+          currentScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, Number((initialPinchScale * ratio).toFixed(2))));
+          updateTransform();
+        }
+      },
+      { passive: false }
+    );
+
+    // Arrastre y toque simple unificados (Pointer Events)
+    img.addEventListener('pointerdown', (e) => {
+      pointerDownX = e.clientX;
+      pointerDownY = e.clientY;
+      if (currentScale === 1) return;
+
+      isDragging = true;
+      startX = e.clientX - translateX;
+      startY = e.clientY - translateY;
+      img.setPointerCapture(e.pointerId);
       updateTransform();
     });
 
-    img.addEventListener('mousedown', (e) => {
-      if (currentScale === 1) return;
-      isDragging = true;
-      hasMoved = false;
-      startX = e.clientX - translateX;
-      startY = e.clientY - translateY;
-      img.style.cursor = 'grabbing';
-      e.preventDefault();
-    });
-
-    window.addEventListener('mousemove', (e) => {
+    img.addEventListener('pointermove', (e) => {
       if (!isDragging) return;
-      hasMoved = true;
       translateX = e.clientX - startX;
       translateY = e.clientY - startY;
       updateTransform();
     });
 
-    window.addEventListener('mouseup', () => {
+    img.addEventListener('pointerup', (e) => {
       if (isDragging) {
         isDragging = false;
+        img.releasePointerCapture(e.pointerId);
         updateTransform();
+      }
+
+      const distance = Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY);
+      if (distance < 5 && initialPinchDistance === 0) {
+        currentStepIndex = (currentStepIndex + 1) % scaleSteps.length;
+        currentScale = scaleSteps[currentStepIndex];
+        updateTransform();
+      }
+      initialPinchDistance = 0;
+    });
+  }
+
+  function initWhatsappActions() {
+    const contactBtn = document.getElementById('whatsapp-contact-btn') as HTMLAnchorElement | null;
+    if (contactBtn) {
+      const productName = contactBtn.getAttribute('data-product-name') || undefined;
+      contactBtn.href = getDirectContactUrl(productName);
+    }
+
+    // Hidratar cualquier botón de compartir dentro de HeroProducto o GuiaComercialPanel
+    document.querySelectorAll<HTMLAnchorElement>('[data-whatsapp-share]').forEach((shareBtn) => {
+      const productName = shareBtn.getAttribute('data-product-name') || '';
+      if (productName) {
+        shareBtn.href = getShareUrl(productName, window.location.href);
       }
     });
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  const initPage = () => {
+    initBackNavigation();
+    initSkuCopy();
     initTabs();
     initModal();
-  });
+    initWhatsappActions();
+  };
 
-  document.addEventListener('DOMContentLoaded', () => {
-    const defaultPhone = "50587291404";
-    const urlParams = new URLSearchParams(window.location.search);
-    const refPhone = urlParams.get('w') || urlParams.get('ref');
-    const savedMyPhone = localStorage.getItem('my_whatsapp_phone');
-
-    const activePhone = (savedMyPhone || refPhone || defaultPhone).replace(/\D/g, '');
-
-    const contactBtn = document.getElementById('whatsapp-contact-btn');
-    if (contactBtn) {
-      const productName = contactBtn.getAttribute('data-product-name') || '';
-      const message = `Hola, vi la información en MyOmniGuide y me interesa asesoría sobre el producto *${productName}*.`;
-      contactBtn.href = `https://wa.me/${activePhone}?text=${encodeURIComponent(message)}`;
-    }
-  });
+  document.addEventListener('astro:page-load', initPage);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPage);
+  } else {
+    initPage();
+  }
 </script>

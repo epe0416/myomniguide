@@ -253,14 +253,30 @@ const comboInicioRapido = {
       </p>
     </div>
 
-    <!-- Puntos de Red de hasta 3er Nivel -->
-    <div class="bg-purple-50/70 dark:bg-purple-950/20 border border-purple-200/80 dark:border-purple-900/40 p-6 rounded-3xl space-y-2">
-      <h4 class="text-sm font-black text-purple-950 dark:text-purple-200 flex items-center gap-2">
-        <span>👥</span> Calificación con Puntos de Red
-      </h4>
-      <p class="text-xs text-purple-900/90 dark:text-purple-200/90 leading-relaxed">
-        Puedes sumar los puntos de los Empresarios de tu red de <strong>hasta tres niveles</strong> que no tengan el 40% de descuento ni dependan de alguien que lo tenga. Debes completar al menos <strong>500 PP</strong> en cada periodo mensual para usar este beneficio.
-      </p>
+    <!-- Puntos de Red de hasta 3er Nivel (Con Gatillo Modal Mejorado) -->
+    <div class="bg-purple-50/70 dark:bg-purple-950/20 border border-purple-200/80 dark:border-purple-900/40 p-6 rounded-3xl space-y-4 flex flex-col justify-between">
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <h4 class="text-sm font-black text-purple-950 dark:text-purple-200 flex items-center gap-2">
+            <span>👥</span> Calificación con Puntos de Red
+          </h4>
+          <span class="text-[10px] font-black uppercase tracking-wider bg-purple-200 dark:bg-purple-900/80 text-purple-900 dark:text-purple-200 px-2.5 py-0.5 rounded-full">
+            Apalancamiento
+          </span>
+        </div>
+        <p class="text-xs text-purple-900/90 dark:text-purple-200/90 leading-relaxed">
+          Suma el volumen de compras de los Empresarios de tu red de <strong>hasta tres niveles</strong>. Completa al menos <strong>500 PP</strong> al mes y aprovecha el esfuerzo de tu equipo para llegar al 40%.
+        </p>
+      </div>
+
+      <button 
+        id="btn-open-modal-red" 
+        type="button"
+        class="w-full py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs transition-all shadow-xs hover:shadow-md cursor-pointer flex items-center justify-center gap-2"
+      >
+        <span>📖 Ver Explicación Detallada y Ejemplo</span>
+        <span>→</span>
+      </button>
     </div>
   </div>
 
@@ -304,7 +320,7 @@ const comboInicioRapido = {
         <div class="space-y-2 text-xs">
           <div class="flex justify-between">
             <span class="text-slate-500 dark:text-slate-400">Unidades Necesarias:</span>
-            <span id="m30-unidades" class="font-black text-slate-900 dark:text-white text-sm">19 Cajas</span>
+            <span id="m30-unidades" class="font-black text-slate-950 dark:text-white text-sm">19 Cajas</span>
           </div>
           <div class="flex justify-between">
             <span class="text-slate-500 dark:text-slate-400">Puntos Computados:</span>
@@ -312,11 +328,11 @@ const comboInicioRapido = {
           </div>
           <div class="flex justify-between pt-1 border-t border-slate-200 dark:border-purple-900/30">
             <span class="text-slate-700 dark:text-slate-300 font-semibold">Venta Total Sugerida:</span>
-            <span id="m30-venta" class="font-bold text-slate-900 dark:text-white">C$ 22,515.00</span>
+            <span id="m30-venta" class="font-bold text-slate-950 dark:text-white">C$ 22,515.00</span>
           </div>
           <div class="flex justify-between">
             <span class="text-slate-700 dark:text-slate-300 font-semibold">Inversión Necesaria (al 30%):</span>
-            <span id="m30-costo" class="font-bold text-slate-900 dark:text-white">C$ 16,429.87</span>
+            <span id="m30-costo" class="font-bold text-slate-950 dark:text-white">C$ 16,429.87</span>
           </div>
         </div>
 
@@ -336,7 +352,7 @@ const comboInicioRapido = {
         <div class="space-y-2 text-xs">
           <div class="flex justify-between">
             <span class="text-slate-500 dark:text-slate-400">Unidades Necesarias:</span>
-            <span id="m35-unidades" class="font-black text-slate-900 dark:text-white text-sm">38 Cajas</span>
+            <span id="m35-unidades" class="font-black text-slate-950 dark:text-white text-sm">38 Cajas</span>
           </div>
           <div class="flex justify-between">
             <span class="text-slate-500 dark:text-slate-400">Puntos Computados:</span>
@@ -344,11 +360,11 @@ const comboInicioRapido = {
           </div>
           <div class="flex justify-between pt-1 border-t border-slate-200 dark:border-purple-900/30">
             <span class="text-slate-700 dark:text-slate-300 font-semibold">Venta Total Sugerida:</span>
-            <span id="m35-venta" class="font-bold text-slate-900 dark:text-white">C$ 45,030.00</span>
+            <span id="m35-venta" class="font-bold text-slate-950 dark:text-white">C$ 45,030.00</span>
           </div>
           <div class="flex justify-between">
             <span class="text-slate-700 dark:text-slate-300 font-semibold">Inversión Necesaria (al 35%):</span>
-            <span id="m35-costo" class="font-bold text-slate-900 dark:text-white">C$ 30,831.30</span>
+            <span id="m35-costo" class="font-bold text-slate-950 dark:text-white">C$ 30,831.30</span>
           </div>
         </div>
 
@@ -374,7 +390,7 @@ const comboInicioRapido = {
             <span class="text-purple-300">Puntos Computados:</span>
             <span id="m40-puntos" class="font-bold text-emerald-400">4,050 PTS</span>
           </div>
-          <div class="flex justify-between pt-1 border-t border-purple-800/40">
+          <div class="flex justify-between pt-1 border-purple-800/40">
             <span class="text-purple-200 font-semibold">Venta Total Sugerida:</span>
             <span id="m40-venta" class="font-bold text-white">C$ 88,875.00</span>
           </div>
@@ -392,7 +408,183 @@ const comboInicioRapido = {
     </div>
   </div>
 
-  <!-- 6. REMATE DEL PANEL: PAQUETE DE INICIO RÁPIDO MULTIPRODUCTO (~C$ 16,500) (Bloque 6) -->
+  <!-- 6. KITS 500 PUNTOS: ESTRATEGIA DE INICIO DE NEGOCIO (NUTRICIÓN & SEYTÚ) (Bloque 6) -->
+  <div class="fade-in-block opacity-0 translate-y-10 transition-all duration-700 ease-out space-y-6">
+    <div class="border-b border-slate-200 dark:border-purple-950/60 pb-4 text-center sm:text-left">
+      <div class="inline-flex items-center gap-2 px-3 py-1 bg-amber-100 dark:bg-amber-950/80 text-amber-900 dark:text-amber-300 rounded-full text-xs font-extrabold uppercase tracking-wider mb-2">
+        <span>🚀 La Mejor Forma de Iniciar tu Negocio</span>
+      </div>
+      <h3 class="text-2xl sm:text-3xl font-black text-slate-950 dark:text-white tracking-tight">
+        Kits 500 Puntos Oficiales Nicaragua
+      </h3>
+      <p class="text-xs sm:text-sm text-slate-600 dark:text-purple-200/90 max-w-3xl leading-relaxed mt-1 font-medium">
+        Inicia tu negocio con un volumen acelerado de 500 Puntos. Elige tu línea preferida y desbloquea el 25% de descuento directo, productos de regalo y bonificaciones especiales para patrocinadores.
+      </p>
+    </div>
+
+    <!-- Grid de 2 Columnas: Nutrición vs Seytú -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
+      
+      <!-- COLUMNA 1: KIT 500 NUTRICIÓN (OMNILIFE) -->
+      <div class="bg-white dark:bg-[#130f24] border-2 border-amber-400/70 dark:border-amber-500/50 p-6 sm:p-8 rounded-3xl shadow-xl flex flex-col justify-between space-y-6 relative overflow-hidden group">
+        <div class="absolute top-0 right-0 bg-amber-500 text-slate-950 font-black text-[10px] uppercase px-3 py-1 rounded-bl-xl tracking-wider">
+          Línea Nutrición
+        </div>
+
+        <div class="space-y-5">
+          <!-- Encabezado del Kit -->
+          <div class="space-y-1.5 border-b border-slate-100 dark:border-purple-950/60 pb-4">
+            <span class="text-2xl block">🍊</span>
+            <h4 class="text-2xl font-black text-slate-950 dark:text-white tracking-tight">
+              Kit 500 Puntos <span class="text-amber-600 dark:text-amber-400">OMNILIFE</span>
+            </h4>
+            <p class="text-xs text-slate-600 dark:text-slate-300 font-semibold">
+              Nutrición integral con productos esenciales para tu salud y tu negocio.
+            </p>
+          </div>
+
+          <!-- Puntos Clave de Afiliado -->
+          <div class="space-y-3">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-purple-700 dark:text-purple-300 block">
+              🎁 Con tu Kit 500 Nutrición recibes:
+            </span>
+            <ul class="space-y-2 text-xs text-slate-700 dark:text-slate-200 font-medium">
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-500 font-black">✓</span>
+                <span><strong>Contrato de membresía OMNILIFE</strong> oficial.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-500 font-black">✓</span>
+                <span><strong>500 Puntos asignados</strong> desde tu afiliación.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-500 font-black">✓</span>
+                <span><strong>8 Productos esenciales</strong> de alta rotación comercial.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-500 font-black">✓</span>
+                <span><strong>25% de descuento</strong> directo en OMNILIFE y SEYTÚ.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-500 font-black">✓</span>
+                <span><strong>Guía OMNILIFE y SEYTÚ</strong> + 1 Bolsa reutilizable.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-amber-500 font-black">★</span>
+                <span><strong>+ 1 Producto de promoción</strong> por Cupón OMNILIFE.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Beneficios para el Patrocinador -->
+          <div class="bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/50 p-4 rounded-2xl space-y-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-950 dark:text-amber-200 block">
+              🤝 Y si eres el Patrocinador:
+            </span>
+            <ul class="space-y-1.5 text-xs text-amber-900 dark:text-amber-200/90 font-medium">
+              <li class="flex items-center gap-2">
+                <span>⚡</span> <span>Generas una <strong>Línea Activa</strong> inmediata.</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span>🏆</span> <span>Puntos para subir de nivel, calificaciones e incentivos.</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span>💰</span> <span>Reembolso regular de 1er Nivel.</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span>🎁</span> <span><strong>Incentivo 5% EXTRA</strong> sobre la compra del KIT 500.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="text-[10px] text-slate-400 dark:text-slate-500 italic text-center pt-2">
+          * Exclusivo para afiliación en línea y Centros de Distribución en Nicaragua.
+        </div>
+      </div>
+
+      <!-- COLUMNA 2: KIT 500 COSMÉTICA (SEYTÚ) -->
+      <div class="bg-white dark:bg-[#130f24] border-2 border-purple-400/70 dark:border-purple-500/50 p-6 sm:p-8 rounded-3xl shadow-xl flex flex-col justify-between space-y-6 relative overflow-hidden group">
+        <div class="absolute top-0 right-0 bg-purple-600 text-white font-black text-[10px] uppercase px-3 py-1 rounded-bl-xl tracking-wider">
+          Línea Cosmética
+        </div>
+
+        <div class="space-y-5">
+          <!-- Encabezado del Kit -->
+          <div class="space-y-1.5 border-b border-slate-100 dark:border-purple-950/60 pb-4">
+            <span class="text-2xl block">💄</span>
+            <h4 class="text-2xl font-black text-slate-950 dark:text-white tracking-tight">
+              Kit 500 Puntos <span class="text-purple-600 dark:text-purple-400">SEYTÚ</span>
+            </h4>
+            <p class="text-xs text-slate-600 dark:text-slate-300 font-semibold">
+              Cuidado personal, cuidado facial y maquillaje botánico hipoalergénico.
+            </p>
+          </div>
+
+          <!-- Puntos Clave de Afiliado -->
+          <div class="space-y-3">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-purple-700 dark:text-purple-300 block">
+              ✨ Con tu Kit 500 Seytú recibes:
+            </span>
+            <ul class="space-y-2 text-xs text-slate-700 dark:text-slate-200 font-medium">
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-500 font-black">✓</span>
+                <span><strong>Inscripción oficial SEYTÚ</strong> con múltiples beneficios.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-500 font-black">✓</span>
+                <span><strong>500 Puntos directos</strong> al momento de inscribirte.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-500 font-black">✓</span>
+                <span><strong>13 Productos esenciales</strong> de cuidado personal y belleza.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-500 font-black">✓</span>
+                <span><strong>25% de descuento</strong> automático desde el primer día.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-500 font-black">✓</span>
+                <span><strong>Acceso a herramientas esenciales</strong> para tu negocio.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-purple-500 font-black">★</span>
+                <span><strong>Producto de regalo</strong> mediante el Cupón "Todos Ganan".</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Beneficios para el Patrocinador -->
+          <div class="bg-purple-50/80 dark:bg-purple-950/30 border border-purple-200/80 dark:border-purple-900/50 p-4 rounded-2xl space-y-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-purple-950 dark:text-purple-200 block">
+              🤝 Y si eres el Patrocinador:
+            </span>
+            <ul class="space-y-1.5 text-xs text-purple-900 dark:text-purple-200/90 font-medium">
+              <li class="flex items-center gap-2">
+                <span>⚡</span> <span>Generas una <strong>Línea Activa</strong> en tu organización.</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span>🏆</span> <span>Puntos válidos para incentivos, calificaciones y viajes.</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span>💰</span> <span>Reembolso de primer nivel correspondiente.</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <span>🎁</span> <span><strong>5% ADICIONAL</strong> de inicio rápido sobre la compra del KIT.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="text-[10px] text-slate-400 dark:text-slate-500 italic text-center pt-2">
+          * Sujeto a disponibilidad de productos y stock local en Nicaragua.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 7. REMATE DEL PANEL: PAQUETE DE INICIO RÁPIDO MULTIPRODUCTO (~C$ 16,500) (Bloque 7) -->
   <div class="fade-in-block opacity-0 translate-y-10 transition-all duration-700 ease-out relative bg-linear-to-br from-slate-950 via-purple-950 to-slate-900 border-2 border-purple-500/40 rounded-3xl p-6 sm:p-10 text-white shadow-2xl overflow-hidden space-y-8">
     <!-- Glows Decorativos de Fondo -->
     <div class="absolute top-0 right-0 w-80 h-80 bg-purple-600/15 rounded-full blur-3xl pointer-events-none"></div>
@@ -402,7 +594,7 @@ const comboInicioRapido = {
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-purple-800/60 pb-6 relative z-10">
       <div class="space-y-2">
         <div class="inline-flex items-center gap-2 px-3.5 py-1 bg-linear-to-r from-amber-400 to-amber-500 text-slate-950 font-black text-[11px] uppercase tracking-wider rounded-lg shadow-md">
-          <span>⚡ ESTRATEGIA RECOMENDADA</span>
+          <span>⚡ ESTRATEGIA RECOMENDADA DE 1,000 PTS</span>
         </div>
         <h3 class="text-2xl sm:text-4xl font-black text-white tracking-tight">
           Combo de Inicio Rápido: <span class="text-transparent bg-clip-text bg-linear-to-r from-purple-300 via-amber-300 to-emerald-300">1,000 Puntos Directos</span>
@@ -482,6 +674,110 @@ const comboInicioRapido = {
 
   </div>
 
+  <!-- MODAL EDUCATIVO EXPLICATIVO: CALIFICACIÓN CON PUNTOS DE RED -->
+  <div id="modal-puntos-red" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs transition-opacity duration-300">
+    <div id="modal-puntos-red-card" class="bg-white dark:bg-[#130f24] border border-slate-200 dark:border-purple-900/60 rounded-3xl p-6 sm:p-8 max-w-2xl w-full shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto transform transition-transform duration-300 scale-95">
+      
+      <!-- Header del Modal -->
+      <div class="flex items-start justify-between border-b border-slate-100 dark:border-purple-950/60 pb-4">
+        <div class="space-y-1">
+          <span class="inline-block px-2.5 py-0.5 bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-300 text-[10px] font-black uppercase tracking-wider rounded-md">
+            Apalancamiento de Equipo
+          </span>
+          <h3 class="text-xl font-black text-slate-950 dark:text-white">
+            ¿Cómo Lograr el 40% con Puntos de Red?
+          </h3>
+        </div>
+        <button 
+          id="btn-close-modal-red" 
+          type="button"
+          class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg text-lg font-bold transition-colors cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- 3 Pilares del Beneficio -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="bg-slate-50 dark:bg-purple-950/30 p-4 rounded-2xl border border-slate-200/80 dark:border-purple-900/40 space-y-1.5">
+          <div class="text-purple-600 dark:text-purple-400 font-extrabold text-[11px] uppercase">1. Tu Cuota Personal</div>
+          <div class="text-base font-black text-slate-950 dark:text-white">500 PP Mínimo</div>
+          <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
+            Debes realizar al menos 500 Puntos Personales en el mes para habilitar el conteo de tu red.
+          </p>
+        </div>
+
+        <div class="bg-slate-50 dark:bg-purple-950/30 p-4 rounded-2xl border border-slate-200/80 dark:border-purple-900/40 space-y-1.5">
+          <div class="text-purple-600 dark:text-purple-400 font-extrabold text-[11px] uppercase">2. Profundidad</div>
+          <div class="text-base font-black text-slate-950 dark:text-white">Hasta 3er Nivel</div>
+          <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
+            Sumas las compras de tus afiliados directos (N1), sus afiliados (N2) y los de estos (N3).
+          </p>
+        </div>
+
+        <div class="bg-slate-50 dark:bg-purple-950/30 p-4 rounded-2xl border border-slate-200/80 dark:border-purple-900/40 space-y-1.5">
+          <div class="text-purple-600 dark:text-purple-400 font-extrabold text-[11px] uppercase">3. Elegibilidad</div>
+          <div class="text-base font-black text-slate-950 dark:text-white">Líneas Libres</div>
+          <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
+            No cuentan puntos de socios que ya estén al 40% ni de quienes dependan de un socio al 40%.
+          </p>
+        </div>
+      </div>
+
+      <!-- Ejemplo Numérico Ilustrativo -->
+      <div class="bg-linear-to-br from-purple-950 via-slate-900 to-purple-950 border border-purple-700/60 p-5 rounded-2xl text-white space-y-3 shadow-lg">
+        <div class="flex items-center justify-between border-b border-purple-800/60 pb-2">
+          <span class="text-xs font-black uppercase text-amber-300 tracking-wider">💡 Ejemplo de Calificación en 1 Mes</span>
+          <span class="text-[10px] bg-amber-400/20 text-amber-300 border border-amber-400/30 font-bold px-2 py-0.5 rounded-md">Meta: 4,000 PTS</span>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <div class="flex justify-between items-center bg-purple-900/40 p-2.5 rounded-xl border border-purple-800/40">
+            <span>👤 <strong>Tus Compras Personales:</strong></span>
+            <span class="font-extrabold text-amber-300">500 PP</span>
+          </div>
+          <div class="flex justify-between items-center bg-purple-900/40 p-2.5 rounded-xl border border-purple-800/40">
+            <span>🥇 <strong>1er Nivel (3 Empresarios x 500 PTS):</strong></span>
+            <span class="font-extrabold text-purple-200">1,500 PTS</span>
+          </div>
+          <div class="flex justify-between items-center bg-purple-900/40 p-2.5 rounded-xl border border-purple-800/40">
+            <span>🥈 <strong>2º Nivel (2 Empresarios x 500 PTS):</strong></span>
+            <span class="font-extrabold text-purple-200">1,000 PTS</span>
+          </div>
+          <div class="flex justify-between items-center bg-purple-900/40 p-2.5 rounded-xl border border-purple-800/40">
+            <span>🥉 <strong>3er Nivel (2 Empresarios x 500 PTS):</strong></span>
+            <span class="font-extrabold text-purple-200">1,000 PTS</span>
+          </div>
+        </div>
+
+        <div class="bg-emerald-950/80 border border-emerald-500/50 p-3 rounded-xl flex items-center justify-between text-xs">
+          <span class="font-bold text-emerald-200">Total Acumulado Computable:</span>
+          <span class="font-black text-emerald-400 text-sm">4,000 PTS (500 PP + 3,500 Red)</span>
+        </div>
+      </div>
+
+      <!-- Nota Aclaratoria sobre los 2 Meses -->
+      <div class="bg-amber-50/80 dark:bg-amber-950/20 p-4 rounded-2xl border border-amber-200/60 dark:border-amber-900/40 space-y-1 text-xs text-amber-950 dark:text-amber-200">
+        <span class="font-extrabold block">📌 Calificación Progresiva en 2 Meses:</span>
+        <p class="leading-relaxed">
+          Si decides calificar en 2 meses (ejemplo: 1,000 PTS el primer mes y 3,000 PTS el segundo), la suma combinada de tus <strong>PP + Puntos de Red</strong> en cada mes debe respetar la regla de múltiplos exactos de 1,000 PTS y exige tus <strong>500 PP mínimos</strong> en ambos periodos.
+        </p>
+      </div>
+
+      <!-- Botón de Cierre del Modal -->
+      <div class="pt-2 flex justify-end">
+        <button 
+          id="btn-modal-red-ok" 
+          type="button"
+          class="px-6 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs transition-all shadow-md cursor-pointer"
+        >
+          ¡Entendido!
+        </button>
+      </div>
+
+    </div>
+  </div>
+
 </div>
 
 <script is:inline>
@@ -547,7 +843,7 @@ const comboInicioRapido = {
       const pts40 = u40 * data.pts;
       const venta40 = u40 * data.sugerido;
       const costo40 = u40 * data.c35;
-      const ganancia40 = u40 * data.g35;
+      const ganancia40 = u40 * data.g40;
 
       const elU40 = document.getElementById('m40-unidades');
       const elPts40 = document.getElementById('m40-puntos');
@@ -632,9 +928,44 @@ const comboInicioRapido = {
     m2Slider.addEventListener('input', calcularSliders);
 
     calcularSliders();
+
+    // 3. Control del Modal Educativo de Puntos de Red
+    const modalRed = document.getElementById('modal-puntos-red');
+    const modalCardRed = document.getElementById('modal-puntos-red-card');
+    const btnOpenModalRed = document.getElementById('btn-open-modal-red');
+    const btnCloseModalRed = document.getElementById('btn-close-modal-red');
+    const btnModalRedOk = document.getElementById('btn-modal-red-ok');
+
+    function openModalRed() {
+      if (!modalRed || !modalCardRed) return;
+      modalRed.classList.remove('hidden');
+      modalRed.classList.add('flex');
+      setTimeout(() => {
+        modalCardRed.classList.remove('scale-95');
+        modalCardRed.classList.add('scale-100');
+      }, 10);
+    }
+
+    function closeModalRed() {
+      if (!modalRed || !modalCardRed) return;
+      modalCardRed.classList.remove('scale-100');
+      modalCardRed.classList.add('scale-95');
+      setTimeout(() => {
+        modalRed.classList.remove('flex');
+        modalRed.classList.add('hidden');
+      }, 150);
+    }
+
+    btnOpenModalRed?.addEventListener('click', openModalRed);
+    btnCloseModalRed?.addEventListener('click', closeModalRed);
+    btnModalRedOk?.addEventListener('click', closeModalRed);
+
+    modalRed?.addEventListener('click', (e) => {
+      if (e.target === modalRed) closeModalRed();
+    });
   }
 
-  // 3. Observer para Animación al Hacer Scroll
+  // 4. Observer para Animación al Hacer Scroll
   function initDescuentosObserver() {
     const blocks = document.querySelectorAll('#panel-calculadora .fade-in-block');
     if (blocks.length === 0) return;

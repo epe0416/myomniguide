@@ -75,20 +75,20 @@ const combosConProductos = await Promise.all(
   </script>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
-    <!-- Encabezado -->
-    <div class="mb-10 text-center max-w-3xl mx-auto">
-      <span class="inline-block px-3 py-1 bg-purple-100 dark:bg-purple-950/80 text-purple-900 dark:text-purple-300 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
+    <!-- Encabezado con animación de entrada -->
+    <div class="mb-10 text-center max-w-3xl mx-auto animate-fade-in-down">
+      <span class="inline-block px-3.5 py-1 bg-purple-100 dark:bg-purple-950/80 text-purple-900 dark:text-purple-300 rounded-full text-xs font-bold uppercase tracking-wider mb-3 shadow-xs border border-purple-200 dark:border-purple-800/40">
         Protocolos Integrales
       </span>
       <h1 class="text-3xl md:text-5xl font-black text-slate-950 dark:text-white tracking-tight mb-3">
         Combos y Paquetes Sugeridos
       </h1>
-      <p class="text-slate-600 dark:text-slate-300 text-sm md:text-base">
+      <p class="text-slate-600 dark:text-slate-300 text-sm md:text-base leading-relaxed">
         Combinaciones estratégicas formuladas para potenciar resultados por objetivo de bienestar. Haz clic en cualquier combo para ver su protocolo completo.
       </p>
     </div>
 
-    <!-- Componente Estado Vacío (Fuera del grid para ocupar todo el ancho) -->
+    <!-- Componente Estado Vacío -->
     <ComboEmptyState baseUrl={baseUrl} />
 
     <!-- Grid de Combos -->
@@ -101,7 +101,7 @@ const combosConProductos = await Promise.all(
 </LayoutBase>
 
 <style is:global>
-  /* Filtrado nativo síncrono por atributo HTML global */
+  /* Filtrado síncrono por atributo HTML global */
   html[data-market="nio"] .combo-card[data-has-nio="false"],
   html[data-market="usa"] .combo-card[data-has-usa="false"],
   html[data-market="nio"] .combo-product-item[data-has-nio="false"],
@@ -111,22 +111,98 @@ const combosConProductos = await Promise.all(
     display: none !important;
   }
 
-  dialog[open] {
-    animation: modalScaleIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  /* --- ESTILOS DE ANIMACIÓN Y MICRO-INTERACCIONES --- */
+
+  /* Estado inicial de la tarjeta para la animación de entrada */
+  .combo-card {
+    opacity: 0;
+    transform: translateY(28px) scale(0.97);
+    transition: 
+      opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.35s ease,
+      border-color 0.35s ease;
+    will-change: opacity, transform;
   }
+
+  /* Estado activo cuando la tarjeta entra en viewport */
+  .combo-card.combo-card-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  /* Efecto Hover interactivo de elevación y destello */
+  .combo-card:hover {
+    transform: translateY(-6px) scale(1.006);
+    box-shadow: 
+      0 20px 35px -10px rgba(147, 51, 234, 0.12),
+      0 10px 15px -5px rgba(0, 0, 0, 0.04);
+  }
+
+  .dark .combo-card:hover {
+    box-shadow: 
+      0 20px 40px -10px rgba(168, 85, 247, 0.18),
+      0 0 15px 1px rgba(168, 85, 247, 0.1);
+  }
+
+  /* Animación para el modal */
+  dialog[open] {
+    animation: modalScaleIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
   @keyframes modalScaleIn {
     from { 
       opacity: 0; 
-      transform: scale(0.96); 
+      transform: scale(0.94) translateY(16px); 
     }
     to { 
       opacity: 1; 
-      transform: scale(1); 
+      transform: scale(1) translateY(0); 
     }
+  }
+
+  /* Animación suave para el encabezado principal */
+  @keyframes fadeInDown {
+    from {
+      opacity: 0;
+      transform: translateY(-16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-fade-in-down {
+    animation: fadeInDown 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 </style>
 
 <script is:inline>
+  function aplicarAnimacionEscalonada() {
+    const cards = document.querySelectorAll('.combo-card:not(.market-hidden)');
+    
+    // Observer de Intersection para activar las tarjetas fluidamente conforme el usuario baja
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('combo-card-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1, rootMargin: '0px 0px -40px 0px' }
+    );
+
+    cards.forEach((card, index) => {
+      // Retardo escalonado para las tarjetas visibles inicialmente
+      const delay = (index % 4) * 0.1; 
+      card.style.transitionDelay = `${delay}s`;
+      observer.observe(card);
+    });
+  }
+
   function sincronizarMercadoYCombos() {
     let moneda = localStorage.getItem('moneda_pref') || 'NIO';
     if (moneda === 'USD') moneda = 'USA';
@@ -156,6 +232,7 @@ const combosConProductos = await Promise.all(
 
       if (!disponible) {
         card.classList.add('market-hidden');
+        card.classList.remove('combo-card-visible');
       } else {
         card.classList.remove('market-hidden');
         visibleCount++;
@@ -186,6 +263,9 @@ const combosConProductos = await Promise.all(
         item.classList.remove('region-hidden');
       }
     });
+
+    // Re-aplicar animaciones para las tarjetas visibles tras cambiar de mercado
+    aplicarAnimacionEscalonada();
   }
 
   function initCombosInteractions() {
