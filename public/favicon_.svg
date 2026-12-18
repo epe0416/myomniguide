@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <!-- Recuadro Morado (slate-950 / purple-950) con esquinas redondeadas -->
+  <rect width="512" height="512" rx="128" fill="#3b0764" />
+  
+  <!-- Letra O estilizada y centrada en blanco -->
+  <text 
+    x="50%" 
+    y="52%" 
+    text-anchor="middle" 
+    dominant-baseline="central" 
+    font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" 
+    font-weight="900" 
+    font-size="340" 
+    fill="#ffffff"
+    letter-spacing="-10"
+  >O</text>
+</svg>

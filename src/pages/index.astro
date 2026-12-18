@@ -5,101 +5,418 @@ import TarjetaProducto from '../components/TarjetaProducto.astro';
 import HeroCarousel from '../components/HeroCarousel.astro';
 import { getCollection } from 'astro:content';
 import { getProductoComercial } from '../data/inventario';
+import { CONFIG_NEGOCIO } from '../data/config';
 
 const productos = await getCollection('productos');
 
-// Filtrar los destacados consultando el inventario centralizado
-const productosDestacados = productos.filter((p) => {
+const categoriasNio = new Set<string>();
+const categoriasUsa = new Set<string>();
+
+const productosEnriquecidos = productos.map((p) => {
   const comercial = getProductoComercial(p.id);
-  return comercial?.destacado === true;
+  const hasNio = !!comercial?.nio;
+  const hasUsa = !!comercial?.usa;
+  const listaCategorias = Array.isArray(p.data.categorias) ? p.data.categorias : [];
+
+  for (const rawCat of listaCategorias) {
+    const nombre = String(rawCat).trim();
+    if (!nombre) continue;
+    if (hasNio) categoriasNio.add(nombre);
+    if (hasUsa) categoriasUsa.add(nombre);
+  }
+
+  return {
+    item: p,
+    destacado: comercial?.destacado === true,
+    hasNio,
+    hasUsa,
+  };
 });
+
+const productosDestacados = productosEnriquecidos.filter((p) => p.destacado);
+
+const totalNio = productosEnriquecidos.filter((p) => p.hasNio).length;
+const totalUsa = productosEnriquecidos.filter((p) => p.hasUsa).length;
+const destacadosNio = productosDestacados.filter((p) => p.hasNio).length;
+const destacadosUsa = productosDestacados.filter((p) => p.hasUsa).length;
+
+const totalCategoriasNio = categoriasNio.size;
+const totalCategoriasUsa = categoriasUsa.size;
 
 const rawBaseUrl = import.meta.env.BASE_URL;
 const baseUrl = rawBaseUrl.endsWith('/') ? rawBaseUrl : `${rawBaseUrl}/`;
 ---
 
-<LayoutBase titulo="Inicio - MyOmniGuide">
-  <!-- Carrusel Dinámico Principal -->
-  <HeroCarousel />
+<LayoutBase
+  titulo="Inicio"
+  descripcion="Catálogo interactivo y guía técnica de suplementos Omnilife y cosmética Seytú con disponibilidad y puntaje para Nicaragua y Estados Unidos."
+>
+  <!-- Fija data-region ANTES de pintar las tarjetas para evitar parpadeos -->
+  <script is:inline>
+    (function () {
+      let moneda = 'NIO';
+      try {
+        moneda = localStorage.getItem('moneda_pref') || 'NIO';
+      } catch (_) {}
+      if (moneda === 'USD') moneda = 'USA';
+      document.documentElement.dataset.region = moneda === 'USA' ? 'USA' : 'NIO';
+    })();
+  </script>
 
-  <!-- Sección de Productos Destacados -->
-  <section class="mb-12 mt-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex justify-between items-end mb-6">
-      <div>
-        <h2 class="text-2xl font-extrabold text-slate-950 dark:text-white">Productos Destacados</h2>
-        <p class="text-slate-600 dark:text-slate-300 text-sm mt-1">Los suplementos de mayor impacto en el catálogo.</p>
+  <div class="space-y-12 sm:space-y-14 pb-6">
+    <!-- 1. Carrusel Dinámico Principal + franja compacta de contexto -->
+    <section aria-label="Novedades destacadas" class="space-y-4">
+      <HeroCarousel />
+
+      <div class="rounded-2xl border border-slate-200/90 dark:border-purple-900/55 bg-white dark:bg-[#130f24] p-4 sm:px-6 sm:py-4 shadow-xs">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <!-- Métricas dinámicas por región -->
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-2.5">
+            <span class="inline-flex items-center gap-2 rounded-full border border-purple-200/90 dark:border-purple-800/70 bg-purple-50 dark:bg-purple-950/60 px-3 py-1 text-[11px] font-bold tracking-wide uppercase text-purple-700 dark:text-purple-300">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
+              <span id="home-region-label">Nicaragua · NIO</span>
+            </span>
+
+            <div class="flex items-center gap-5 text-xs">
+              <div>
+                <span
+                  id="home-total-productos"
+                  class="font-black text-slate-950 dark:text-white text-sm tabular-nums"
+                  data-nio={totalNio}
+                  data-usa={totalUsa}
+                >
+                  {totalNio}
+                </span>
+                <span class="text-slate-500 dark:text-slate-400 font-medium ml-1">productos</span>
+              </div>
+
+              <span class="h-3.5 w-px bg-slate-200 dark:bg-purple-900/70" aria-hidden="true"></span>
+
+              <div>
+                <span
+                  id="home-total-categorias"
+                  class="font-black text-slate-950 dark:text-white text-sm tabular-nums"
+                  data-nio={totalCategoriasNio}
+                  data-usa={totalCategoriasUsa}
+                >
+                  {totalCategoriasNio}
+                </span>
+                <span class="text-slate-500 dark:text-slate-400 font-medium ml-1">categorías</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Acciones primarias -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <a
+              href={`${baseUrl}productos`}
+              class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-purple-900 hover:bg-purple-800 dark:bg-purple-700 dark:hover:bg-purple-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors"
+            >
+              <span>Explorar catálogo</span>
+              <span aria-hidden="true">→</span>
+            </a>
+
+            <a
+              href={`${baseUrl}combos`}
+              class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-purple-800/70 bg-slate-50 dark:bg-[#0c0816] hover:border-purple-400 dark:hover:border-purple-500 px-4 py-2 text-xs font-bold text-slate-800 dark:text-purple-100 transition-colors"
+            >
+              <span>Ver combos</span>
+            </a>
+          </div>
+        </div>
       </div>
-      <a 
-        href={`${baseUrl}productos`} 
-        class="text-xs font-bold text-purple-700 dark:text-purple-400 hover:text-purple-900 dark:hover:text-purple-300 transition-colors hidden sm:inline-block"
+    </section>
+
+    <!-- 2. Productos Destacados -->
+    <section aria-labelledby="titulo-destacados">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-purple-700 dark:text-purple-400 mb-1.5">
+            <span class="h-1.5 w-1.5 rounded-full bg-amber-400" aria-hidden="true"></span>
+            Selección del catálogo
+          </span>
+          <div class="flex flex-wrap items-baseline gap-2.5">
+            <h2
+              id="titulo-destacados"
+              class="text-2xl sm:text-3xl font-black tracking-tight text-slate-950 dark:text-white"
+            >
+              Productos Destacados
+            </h2>
+            <span
+              id="destacados-count-badge"
+              class="rounded-full bg-slate-200/80 dark:bg-purple-950/80 px-2.5 py-0.5 text-[11px] font-bold text-slate-700 dark:text-purple-300 tabular-nums"
+              data-nio={destacadosNio}
+              data-usa={destacadosUsa}
+            >
+              {destacadosNio} disponibles
+            </span>
+          </div>
+          <p class="text-slate-600 dark:text-slate-300 text-sm mt-1">
+            Suplementos y fórmulas de mayor consulta, con puntaje y formato verificados.
+          </p>
+        </div>
+
+        <a
+          href={`${baseUrl}productos`}
+          class="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-purple-800/70 bg-white dark:bg-[#130f24] hover:border-purple-400 dark:hover:border-purple-500 px-3.5 py-2 text-xs font-bold text-purple-700 dark:text-purple-300 transition-colors shrink-0"
+        >
+          <span>Ver catálogo completo</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <!-- Grid responsivo (primera fila eager/auto, resto lazy/low para no competir con el hero) -->
+      <div
+        id="destacados-grid"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
       >
-        Ver catálogo completo →
-      </a>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {productosDestacados.map((item) => {
-        const comercial = getProductoComercial(item.id);
-        const disponibleNIO = !!comercial?.nio;
-        const disponibleUSA = !!comercial?.usa;
-
-        return (
-          <div 
-            class="tarjeta-item h-full flex flex-col transition-all duration-300"
-            data-has-nio={disponibleNIO ? "true" : "false"}
-            data-has-usa={disponibleUSA ? "true" : "false"}
+        {productosDestacados.map(({ item, hasNio, hasUsa }, index) => (
+          <div
+            class="tarjeta-item h-full flex flex-col"
+            data-has-nio={hasNio ? 'true' : 'false'}
+            data-has-usa={hasUsa ? 'true' : 'false'}
           >
             <TarjetaProducto
               slug={item.id}
               nombre={item.data.nombre}
               categorias={item.data.categorias}
-              beneficioPrincipal={item.data.beneficiosPrincipales[0]}
+              beneficioPrincipal={item.data.beneficiosPrincipales?.[0] ?? ''}
               formato={item.data.formato}
               imagen={item.data.imagen}
-              loading="eager"
-              fetchpriority="high"
+              loading={index < 3 ? 'eager' : 'lazy'}
+              fetchpriority={index < 3 ? 'auto' : 'low'}
             />
           </div>
-        );
-      })}
-    </div>
+        ))}
+      </div>
 
-    <div class="mt-8 text-center sm:hidden">
-      <a 
-        href={`${baseUrl}productos`} 
-        class="inline-block text-xs font-bold text-purple-700 dark:text-purple-400 hover:text-purple-900 dark:hover:text-purple-300 transition-colors"
+      <!-- Estado vacío si la región activa no tiene destacados -->
+      <div
+        id="destacados-empty"
+        class="hidden rounded-2xl border border-dashed border-slate-300 dark:border-purple-800/70 bg-white/70 dark:bg-[#130f24]/60 px-6 py-12 text-center"
       >
-        Ver catálogo completo →
+        <p class="text-sm font-bold text-slate-900 dark:text-white">
+          No hay productos destacados configurados para esta región todavía.
+        </p>
+        <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
+          Puedes consultar todo el inventario disponible o cambiar la región en la barra superior.
+        </p>
+        <a
+          href={`${baseUrl}productos`}
+          class="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-purple-900 hover:bg-purple-800 px-4 py-2 text-xs font-bold text-white transition-colors"
+        >
+          <span>Ir al catálogo completo</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <!-- CTA móvil a ancho completo -->
+      <div class="mt-6 sm:hidden">
+        <a
+          href={`${baseUrl}productos`}
+          class="flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 dark:border-purple-800/70 bg-white dark:bg-[#130f24] px-4 py-3 text-xs font-bold text-purple-700 dark:text-purple-300 shadow-xs transition-colors"
+        >
+          <span>Ver catálogo completo</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 3. Accesos destacados: Combos + Negocios (condicional) -->
+    <section
+      aria-label="Secciones recomendadas"
+      class:list={[
+        'grid grid-cols-1 gap-5',
+        CONFIG_NEGOCIO.mostrarNegocios && 'lg:grid-cols-5',
+      ]}
+    >
+      <!-- Banner principal: Combos -->
+      <a
+        href={`${baseUrl}combos`}
+        class:list={[
+          'group relative overflow-hidden rounded-2xl border border-purple-700/40 bg-linear-to-br from-purple-900 via-purple-950 to-[#160b2e] p-6 sm:p-8 text-white shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-400/60',
+          CONFIG_NEGOCIO.mostrarNegocios && 'lg:col-span-3',
+        ]}
+      >
+        <div
+          class="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-purple-500/25 blur-3xl"
+          aria-hidden="true"
+        ></div>
+        <div
+          class="pointer-events-none absolute -bottom-16 left-10 h-40 w-40 rounded-full bg-amber-400/15 blur-3xl"
+          aria-hidden="true"
+        ></div>
+
+        <div class="relative z-10 flex h-full flex-col justify-between gap-6">
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-purple-400/35 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-amber-300">
+              Rutinas combinadas
+            </span>
+            <h3 class="mt-3 text-2xl sm:text-3xl font-black tracking-tight">
+              Combos pensados por objetivo
+            </h3>
+            <p class="mt-2 max-w-lg text-sm text-purple-100/85 leading-relaxed">
+              Consulta combinaciones sugeridas de productos complementarios con su resumen de uso y cálculo de puntaje total.
+            </p>
+          </div>
+
+          <span class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-300 group-hover:text-amber-200 transition-colors">
+            <span>Explorar combos</span>
+            <span class="transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
+          </span>
+        </div>
       </a>
-    </div>
-  </section>
+
+      <!-- Bloque secundario: Negocios (solo si está habilitado en config.ts) -->
+      {CONFIG_NEGOCIO.mostrarNegocios && (
+        <a
+          href={`${baseUrl}empresarios`}
+          class="group lg:col-span-2 flex flex-col justify-between gap-6 rounded-2xl border border-slate-200/90 dark:border-purple-900/55 bg-white dark:bg-[#130f24] p-6 sm:p-8 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-purple-400 dark:hover:border-purple-500"
+        >
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 dark:bg-amber-500/15 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-amber-700 dark:text-amber-300">
+              Distribuidores
+            </span>
+            <h3 class="mt-3 text-xl sm:text-2xl font-black tracking-tight text-slate-950 dark:text-white">
+              Recursos para Negocios
+            </h3>
+            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Material práctico de apoyo, consulta de volúmenes y referencias rápidas para compartir con clientes y equipo.
+            </p>
+          </div>
+
+          <span class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-purple-700 dark:text-purple-300 group-hover:text-purple-900 dark:group-hover:text-amber-300 transition-colors">
+            <span>Ir a Negocios</span>
+            <span class="transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
+          </span>
+        </a>
+      )}
+    </section>
+
+    <!-- 4. Franja editorial ligera (sin cajas extra) -->
+    <section aria-label="Cómo usar esta guía" class="border-t border-slate-200/80 dark:border-purple-950/70 pt-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+        <div class="flex items-start gap-3">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-purple-100 dark:bg-purple-950/80 text-purple-700 dark:text-purple-300">
+            <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2 2 7l10 5 10-5-10-5Z" />
+              <path d="m2 17 10 5 10-5" />
+              <path d="m2 12 10 5 10-5" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-950 dark:text-white">Fichas técnicas claras</h3>
+            <p class="mt-1 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Ingredientes, formatos y beneficios organizados para consulta rápida sin lenguaje engañoso.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-3">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300">
+            <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M2 12h20" />
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-950 dark:text-white">Filtro NIO · USA</h3>
+            <p class="mt-1 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Cambia de país en la barra superior para ver solo referencias y puntos vigentes de cada mercado.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-3">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+            <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="3" />
+              <circle cx="6" cy="12" r="3" />
+              <circle cx="18" cy="19" r="3" />
+              <path d="m8.59 13.51 6.83 3.98" />
+              <path d="m15.41 6.51-6.82 3.98" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-950 dark:text-white">Listo para compartir</h3>
+            <p class="mt-1 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              Guía independiente con vista limpia pensada para enviar enlaces directos desde móvil o escritorio.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
 </LayoutBase>
 
 <style>
-  .tarjeta-item.region-hidden {
+  :global(html[data-region='NIO']) .tarjeta-item[data-has-nio='false'],
+  :global(html[data-region='USA']) .tarjeta-item[data-has-usa='false'] {
     display: none !important;
   }
 </style>
 
 <script is:inline>
-  function filtrarDestacadosPorRegion() {
-    let moneda = localStorage.getItem('moneda_pref') || 'NIO';
-    if (moneda === 'USD') moneda = 'USA';
+  (function () {
+    function obtenerRegion() {
+      let moneda = 'NIO';
+      try {
+        moneda = localStorage.getItem('moneda_pref') || 'NIO';
+      } catch (_) {}
+      if (moneda === 'USD') moneda = 'USA';
+      return moneda === 'USA' ? 'USA' : 'NIO';
+    }
 
-    document.querySelectorAll('.tarjeta-item').forEach((item) => {
-      const hasNio = item.getAttribute('data-has-nio') === 'true';
-      const hasUsa = item.getAttribute('data-has-usa') === 'true';
-      
-      const disponible = moneda === 'USA' ? hasUsa : hasNio;
+    function syncRegionUI() {
+      const region = obtenerRegion();
+      const key = region === 'USA' ? 'usa' : 'nio';
+      document.documentElement.dataset.region = region;
 
-      if (!disponible) {
-        item.classList.add('region-hidden');
-      } else {
-        item.classList.remove('region-hidden');
+      // 1. Etiqueta de región y totales en la franja superior
+      const regionLabel = document.getElementById('home-region-label');
+      if (regionLabel) {
+        regionLabel.textContent =
+          region === 'USA' ? 'Estados Unidos · USD' : 'Nicaragua · NIO';
       }
-    });
-  }
 
-  document.addEventListener('DOMContentLoaded', filtrarDestacadosPorRegion);
-  window.addEventListener('currency-changed', filtrarDestacadosPorRegion);
+      const totalProductosEl = document.getElementById('home-total-productos');
+      if (totalProductosEl) {
+        totalProductosEl.textContent = totalProductosEl.getAttribute(`data-${key}`) || '0';
+      }
+
+      const totalCategoriasEl = document.getElementById('home-total-categorias');
+      if (totalCategoriasEl) {
+        totalCategoriasEl.textContent = totalCategoriasEl.getAttribute(`data-${key}`) || '0';
+      }
+
+      // 2. Contador real y estado vacío de destacados
+      const cards = document.querySelectorAll('.tarjeta-item');
+      let visibles = 0;
+      cards.forEach((card) => {
+        if (card.getAttribute(`data-has-${key}`) === 'true') visibles += 1;
+      });
+
+      const badge = document.getElementById('destacados-count-badge');
+      if (badge) {
+        badge.textContent =
+          visibles === 1 ? '1 disponible' : `${visibles} disponibles`;
+      }
+
+      const emptyState = document.getElementById('destacados-empty');
+      const grid = document.getElementById('destacados-grid');
+      if (emptyState && grid) {
+        if (visibles === 0) {
+          grid.classList.add('hidden');
+          emptyState.classList.remove('hidden');
+        } else {
+          grid.classList.remove('hidden');
+          emptyState.classList.add('hidden');
+        }
+      }
+    }
+
+    syncRegionUI();
+    window.addEventListener('currency-changed', syncRegionUI);
+  })();
 </script>

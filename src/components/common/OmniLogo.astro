@@ -1,0 +1,136 @@
+---
+// src/components/common/OmniLogo.astro
+interface Props {
+  /** Clases de tamaño/sombra. Ej: "w-9 h-9 sm:w-10 sm:h-10" */
+  class?: string;
+  /** Activa la animación de trazado y asentamiento de aguja (ideal para SplashScreen) */
+  animated?: boolean;
+  /** Prefijo único para evitar colisiones de ID de gradiente al eliminar el Splash */
+  idPrefix?: string;
+}
+
+const {
+  class: className = 'w-9 h-9',
+  animated = false,
+  idPrefix = Math.random().toString(36).slice(2, 8),
+} = Astro.props;
+
+const bgGradId = `${idPrefix}-bg`;
+const rimGradId = `${idPrefix}-rim`;
+---
+
+<svg
+  viewBox="0 0 48 48"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  class:list={['omni-logo shrink-0 select-none', className, animated && 'is-animated']}
+  aria-hidden="true"
+>
+  <defs>
+    <linearGradient id={bgGradId} x1="4" y1="2" x2="44" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7e22ce" />
+      <stop offset="52%" stop-color="#581c87" />
+      <stop offset="100%" stop-color="#2e1065" />
+    </linearGradient>
+    <linearGradient id={rimGradId} x1="6" y1="2" x2="42" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#d8b4fe" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#7e22ce" stop-opacity="0.2" />
+    </linearGradient>
+  </defs>
+
+  <!-- Fondo squircle -->
+  <rect
+    x="1"
+    y="1"
+    width="46"
+    height="46"
+    rx="12"
+    fill={`url(#${bgGradId})`}
+    stroke={`url(#${rimGradId})`}
+    stroke-width="1.2"
+  />
+
+  <!-- Anillo "O" abierto a 60° hacia el noreste (path real para animación limpia con pathLength) -->
+  <path
+    class="omni-logo__arc"
+    pathLength="1"
+    d="M 37.52 20.38 A 14 14 0 1 1 27.62 10.48"
+    stroke="#ffffff"
+    stroke-width="4.4"
+    stroke-linecap="round"
+  />
+
+  <!--
+    Aguja de brújula en dos grupos anidados:
+    - Externo: CSS anima el vaivén alrededor del centro (24, 24)
+    - Interno: atributo SVG fijo a 45° (noreste) para que CSS no lo sobrescriba
+  -->
+  <g class="omni-logo__needle">
+    <g transform="rotate(45 24 24)">
+      <!-- Punta norte (ámbar: guía y dirección) -->
+      <path class="omni-logo__tip" d="M 24 6.5 L 28 24 H 20 Z" fill="#fbbf24" />
+      <!-- Cola sur (blanco suave: contraste limpio) -->
+      <path d="M 24 33.5 L 28 24 H 20 Z" fill="#f3e8ff" />
+      <!-- Eje central -->
+      <circle cx="24" cy="24" r="2.1" fill="#3b0764" />
+    </g>
+  </g>
+</svg>
+
+<style>
+  .omni-logo.is-animated .omni-logo__arc {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+    animation: omni-arc-draw 780ms cubic-bezier(0.22, 1, 0.36, 1) 80ms forwards;
+  }
+
+  .omni-logo.is-animated .omni-logo__needle {
+    transform-box: view-box;
+    transform-origin: 24px 24px;
+    opacity: 0;
+    animation: omni-needle-settle 920ms cubic-bezier(0.16, 1, 0.3, 1) 200ms forwards;
+  }
+
+  @keyframes omni-arc-draw {
+    0% {
+      stroke-dashoffset: 1;
+      opacity: 0;
+    }
+    8% {
+      opacity: 1;
+    }
+    100% {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+  }
+
+  @keyframes omni-needle-settle {
+    0% {
+      opacity: 0;
+      transform: rotate(-36deg) scale(0.72);
+    }
+    45% {
+      opacity: 1;
+      transform: rotate(10deg) scale(1.03);
+    }
+    75% {
+      transform: rotate(-4deg) scale(1);
+    }
+    100% {
+      opacity: 1;
+      transform: rotate(0deg) scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .omni-logo.is-animated .omni-logo__arc,
+    .omni-logo.is-animated .omni-logo__needle {
+      animation: none !important;
+      opacity: 1 !important;
+      stroke-dashoffset: 0 !important;
+      transform: none !important;
+    }
+  }
+</style>

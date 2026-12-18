@@ -1,17 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
-  <!-- Recuadro Morado (slate-950 / purple-950) con esquinas redondeadas -->
-  <rect width="512" height="512" rx="128" fill="#3b0764" />
-  
-  <!-- Letra O estilizada y centrada en blanco -->
-  <text 
-    x="50%" 
-    y="52%" 
-    text-anchor="middle" 
-    dominant-baseline="central" 
-    font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" 
-    font-weight="900" 
-    font-size="340" 
-    fill="#ffffff"
-    letter-spacing="-10"
-  >O</text>
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="fav-bg" x1="4" y1="2" x2="44" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7e22ce" />
+      <stop offset="52%" stop-color="#581c87" />
+      <stop offset="100%" stop-color="#2e1065" />
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="48" height="48" rx="12" fill="url(#fav-bg)" />
+  <path d="M 37.52 20.38 A 14 14 0 1 1 27.62 10.48" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round" />
+  <g transform="rotate(45 24 24)">
+    <path d="M 24 6.5 L 28.2 24 H 19.8 Z" fill="#fbbf24" />
+    <path d="M 24 33.5 L 28.2 24 H 19.8 Z" fill="#f3e8ff" />
+    <circle cx="24" cy="24" r="2.2" fill="#3b0764" />
+  </g>
 </svg>
